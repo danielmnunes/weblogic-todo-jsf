@@ -41,12 +41,15 @@ if [ ! -f "${DOMAIN_HOME}/config/config.xml" ]; then
     exit 1
   fi
 
-  USER=$(awk '{print $1}' "${PROPERTIES_FILE}" | grep username | cut -d "=" -f2)
-  PASS=$(awk '{print $1}' "${PROPERTIES_FILE}" | grep password | cut -d "=" -f2)
+  USER="${WEBLOGIC_ADMIN_USER:-}"
+  PASS="${WEBLOGIC_ADMIN_PASSWORD:-}"
   if [ -z "${USER}" ] || [ -z "${PASS}" ]; then
-    echo "Admin username and password must be set in ${PROPERTIES_FILE}"
+    echo "WEBLOGIC_ADMIN_USER e WEBLOGIC_ADMIN_PASSWORD devem ser definidos no ambiente (.env via docker-compose, veja .env.example)" >&2
     exit 1
   fi
+  # Gera o properties em tempo de execucao a partir do ambiente; o arquivo
+  # versionado e apenas um template com placeholders.
+  printf 'username=%s\npassword=%s\n' "${USER}" "${PASS}" > "${PROPERTIES_FILE}"
 
   echo "Creating domain ${DOMAIN_NAME}"
   wlst.sh -skipWLSModuleScanning -loadProperties "${PROPERTIES_FILE}" /u01/oracle/create-wls-domain.py

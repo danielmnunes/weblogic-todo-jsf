@@ -36,11 +36,20 @@ mvn verify -Pit
 mvn -DskipTests package
 ```
 
-2. Suba os containers (a imagem do WebLogic **não é baixada de novo** se já estiver local):
+2. Crie o `.env` a partir do exemplo e troque **todas** as senhas (o `.env` está no `.gitignore`; nunca commite credenciais reais):
+
+```bash
+cp .env.example .env
+# edite o .env: ORACLE_PASSWORD, APP_USER_PASSWORD e WEBLOGIC_ADMIN_PASSWORD
+```
+
+3. Suba os containers (a imagem do WebLogic **não é baixada de novo** se já estiver local):
 
 ```bash
 podman compose up --build
 ```
+
+As portas `1521` (Oracle) e `7001` (WebLogic) são publicadas apenas em `127.0.0.1` (bind local), não em todas as interfaces.
 
 Na primeira subida o Oracle Free pode levar alguns minutos. Quando o WebLogic estiver pronto:
 
@@ -48,9 +57,9 @@ Na primeira subida o Oracle Free pode levar alguns minutos. Quando o WebLogic es
 | --- | --- |
 | Aplicação | http://localhost:7001/todo |
 | Console admin | http://localhost:7001/console |
-| Usuário admin | `weblogic` / `Welcome1` |
+| Usuário admin | valor de `WEBLOGIC_ADMIN_USER` / `WEBLOGIC_ADMIN_PASSWORD` do `.env` |
 | Oracle | `localhost:1521/FREEPDB1` |
-| Usuário app | `todo` / `TodoPassword1` |
+| Usuário app | valor de `APP_USER` / `APP_USER_PASSWORD` do `.env` |
 
 Para parar:
 

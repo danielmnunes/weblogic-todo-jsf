@@ -24,10 +24,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Testcontainers
 class TodoRepositoryIT {
 
+    // Container descartavel do Testcontainers: senha efemera gerada por execucao,
+    // nunca uma credencial fixa no codigo. Defina TODO_DB_PASSWORD para fixar uma.
+    private static String oraclePassword() {
+        var fixed = System.getenv("TODO_DB_PASSWORD");
+        return fixed != null && !fixed.isBlank()
+                ? fixed
+                : "Todo" + java.util.UUID.randomUUID().toString().replace("-", "") + "1";
+    }
+
     @Container
     static final OracleContainer ORACLE = new OracleContainer("gvenzl/oracle-free:23-slim-faststart")
-            .withUsername("todo")
-            .withPassword("TodoPassword1");
+            .withUsername(System.getenv().getOrDefault("TODO_DB_USERNAME", "todo"))
+            .withPassword(oraclePassword());
 
     private static EntityManagerFactory factory;
     private EntityManager entityManager;

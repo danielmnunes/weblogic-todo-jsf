@@ -2,11 +2,11 @@ services:
   db:
     image: docker.io/gvenzl/oracle-free:23-slim-faststart
     environment:
-      ORACLE_PASSWORD: OraclePassword1
-      APP_USER: todo
-      APP_USER_PASSWORD: TodoPassword1
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD:?Defina ORACLE_PASSWORD no .env (veja .env.example)}
+      APP_USER: ${APP_USER:-todo}
+      APP_USER_PASSWORD: ${APP_USER_PASSWORD:?Defina APP_USER_PASSWORD no .env (veja .env.example)}
     ports:
-      - "1521:1521"
+      - "127.0.0.1:1521:1521"
     volumes:
       - oracle-data:/opt/oracle/oradata
       - ./docker/oracle/init:/container-entrypoint-initdb.d:ro
@@ -24,15 +24,17 @@ services:
       dockerfile: docker/weblogic/Dockerfile
     image: localhost/weblogic-todo-jsf:local
     ports:
-      - "7001:7001"
+      - "127.0.0.1:7001:7001"
     environment:
       DOMAIN_NAME: todo_domain
       PRODUCTION_MODE: dev
       ADMINISTRATION_PORT_ENABLED: "false"
       DB_HOST: db
       DB_URL: jdbc:oracle:thin:@//db:1521/FREEPDB1
-      DB_USER: todo
-      DB_PASSWORD: TodoPassword1
+      DB_USER: ${APP_USER:-todo}
+      DB_PASSWORD: ${APP_USER_PASSWORD:?Defina APP_USER_PASSWORD no .env (veja .env.example)}
+      WEBLOGIC_ADMIN_USER: ${WEBLOGIC_ADMIN_USER:-weblogic}
+      WEBLOGIC_ADMIN_PASSWORD: ${WEBLOGIC_ADMIN_PASSWORD:?Defina WEBLOGIC_ADMIN_PASSWORD no .env (veja .env.example)}
     depends_on:
       db:
         condition: service_healthy

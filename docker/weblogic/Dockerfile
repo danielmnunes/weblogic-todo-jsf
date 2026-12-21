@@ -7,10 +7,7 @@ ENV DOMAIN_NAME=todo_domain \
     PRODUCTION_MODE=dev \
     DB_HOST=db \
     DB_PORT=1521 \
-    DB_SERVICE=FREEPDB1 \
-    DB_USER=todo \
-    DB_PASSWORD=TodoPassword1 \
-    DB_URL=jdbc:oracle:thin:@//db:1521/FREEPDB1
+    DB_SERVICE=FREEPDB1
 
 USER root
 RUN mkdir -p /u01/oracle/properties /u01/oracle/apps /u01/oracle/container-scripts
