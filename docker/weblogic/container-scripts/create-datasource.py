@@ -6,7 +6,9 @@ admin_name = os.environ.get('ADMIN_NAME', 'AdminServer')
 domain_path = '/u01/oracle/user_projects/domains/%s' % domain_name
 db_url = os.environ.get('DB_URL', 'jdbc:oracle:thin:@//db:1521/FREEPDB1')
 db_user = os.environ.get('DB_USER', 'todo')
-db_password = os.environ.get('DB_PASSWORD', 'TodoPassword1')
+db_password = os.environ.get('DB_PASSWORD', '')
+if not db_password:
+    raise SystemExit('DB_PASSWORD nao definida no ambiente (defina no .env, veja .env.example)')
 
 print('Configuring JDBC TodoDS')
 print('domain_path : [%s]' % domain_path)
